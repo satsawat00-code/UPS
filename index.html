@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPS & Battery Sizing Design - Sang Chai Group</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #123534; /* สีเขียวเข้มของบริษัทแสงชัยฯ */
+            --primary-teal: #008080; /* สีเขียวอมฟ้า */
+            --primary-light: #48c9b0; /* สีฟ้าสว่าง */
+            --bg-color: #f0f7f7;
+            --text-dark: #2c3e50;
+            --border-color: #d1e0e0;
+            --card-bg: #ffffff;
+            --highlight-color: #e74c3c;
+            --warning-bg: #fff5e6;
+            --warning-border: #ffe0b3;
+            --warning-text: #b35c00;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header Bar */
+        .app-header {
+            background-color: var(--primary-dark);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .app-header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-header .logo-sub {
+            color: var(--primary-light);
+            font-size: 14px;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        /* Container for Form Dashboard */
+        .dashboard-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 30px auto;
+            padding: 0 20px;
+            flex: 1;
+        }
+
+        /* Warning Banner */
+        .warning-banner {
+            display: none; /* ซ่อนไว้เป็นค่าเริ่มต้น */
+            background-color: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning-text);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            line-height: 1.6;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        .warning-banner strong {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            padding: 30px;
+            border-top: 6px solid var(--primary-teal);
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            color: var(--primary-dark);
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eef5f5;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title span {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Form Layout */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--primary-dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border-color);
+            background-color: #fafdfd;
+            color: var(--text-dark);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-teal);
+            outline: none;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.15);
+        }
+
+        .form-control[readonly] {
+            background-color: #f1f5f5;
+            color: #495057;
+            font-weight: 600;
+            cursor: not-allowed;
+        }
+
+        .helper-text {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* Table Reference Design */
+        .table-ref-container {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8fbfb;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .table-ref-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--primary-teal);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Big Action Button */
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+            margin-bottom: 40px;
+        }
+
+        .btn-primary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 40px;
+            background-color: var(--primary-teal);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 15px rgba(0, 128, 128, 0.25);
+        }
+
+        .btn-primary:hover {
+            background-color: #006666;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 128, 128, 0.35);
+        }
+
+        /* Modal / Pop-up Styling for PDF Preview */
+        .modal-overlay {
+            display: none; /* ซ่อนไว้เป็นค่าเริ่มต้น */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            overflow-y: auto;
+            padding: 40px 20px;
+        }
+
+        .modal-content {
+            background-color: #ffffff;
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            position: relative;
+            animation: modalFadeIn 0.3s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Toolbar inside Modal */
+        .modal-toolbar {
+            background-color: #f7fbfb;
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--border-color);
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-toolbar-title {
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .modal-btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-secondary {
+            background-color: #e2ebeb;
+            color: var(--primary-dark);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background-color: #d1dfdf;
+        }
+
+        .btn-accent {
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-accent:hover {
+            background-color: #3bb39b;
+        }
+
+        /* Report Sheet Styling within Modal */
+        .modal-body {
+            padding: 40px 50px;
+            overflow-x: auto;
+        }
+
+        .report-sheet {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .report-header {
+            text-align: center;
+            border-bottom: 3px double var(--primary-teal);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .report-header h1 {
+            color: var(--primary-dark);
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: 1px;
+        }
+
+        .company-name {
+            color: var(--primary-teal);
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 8px;
+            letter-spacing: 3px;
+        }
+
+        .meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 35px;
+            font-size: 14px;
+        }
+
+        .meta-table td {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .meta-label {
+            background-color: #f0f7f7;
+            font-weight: 600;
+            color: var(--primary-dark);
+            width: 150px;
+        }
+
+        .section-title {
+            color: var(--primary-dark);
+            font-size: 16px;
+            border-left: 5px solid var(--primary-teal);
+            padding-left: 12px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-weight: 700;
+            background-color: #f9fbfb;
+            padding-top: 6px;
+            padding-bottom: 6px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .unit-cell {
+            text-align: right;
+            color: #7f8c8d;
+            width: 100px;
+        }
+
+        .value-cell {
+            font-weight: 600;
+            color: var(--text-dark);
+            text-align: right;
+            width: 180px;
+        }
+
+        .highlight-row {
+            background-color: #e8f4f4 !important;
+            font-weight: bold;
+            border-bottom: 2px solid var(--primary-teal) !important;
+        }
+
+        .highlight-row td {
+            color: var(--primary-dark);
+        }
+
+        .alert-text {
+            color: var(--highlight-color);
+            font-weight: 700;
+        }
+
+        .alert-row {
+            background-color: #fdf5f0 !important;
+        }
+
+        /* Styles for inner Discharge Lookups Table */
+        .lookup-inner-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            font-size: 12px;
+        }
+        .lookup-inner-table th {
+            border-bottom: 1.5px solid var(--border-color);
+            padding: 6px 4px;
+            color: var(--primary-dark);
+            text-align: left;
+        }
+        .lookup-inner-table td {
+            padding: 6px 4px;
+            border-bottom: 1px solid #f1f5f5;
+        }
+        .lookup-inner-table tr.active-lookup-row {
+            background-color: #eafaf1;
+            font-weight: bold;
+            color: var(--primary-dark);
+        }
+
+        /* Print Settings for PDF Export */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .modal-overlay, .modal-overlay * {
+                visibility: visible;
+            }
+            .modal-overlay {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background-color: #ffffff;
+                padding: 0;
+                overflow: visible;
+            }
+            .modal-toolbar {
+                display: none !important;
+            }
+            .modal-content {
+                box-shadow: none;
+                max-width: 100%;
+                margin: 0;
+            }
+            .modal-body {
+                padding: 0;
+            }
+            .report-sheet {
+                padding: 0;
+                margin: 0;
+                width: 100%;
+            }
+            @page {
+                size: A4;
+                margin: 15mm 15mm;
+            }
+            .section-title {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                background-color: #f9fbfb !important;
+            }
+            .highlight-row {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                background-color: #e8f4f4 !important;
+            }
+            .alert-row {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                background-color: #fdf5f0 !important;
+            }
+            .meta-label {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                background-color: #f0f7f7 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Bar -->
+    <div class="app-header">
+        <h1>📊 UPS & Battery Sizing Calculation Design</h1>
+        <div class="logo-sub">SANG CHAI GROUP</div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="dashboard-container">
+        
+        <!-- Warning Banner for CORS/Fetch Issues -->
+        <div id="local-cors-warning" class="warning-banner">
+            <strong>⚠️ ไม่สามารถดึงข้อมูลจากฐานข้อมูล Google Sheets ได้</strong>
+            อาจเกิดจากข้อจำกัดของเบราว์เซอร์ (CORS Error) เมื่อเปิดไฟล์จากเครื่องโดยตรง หรือลิงก์ไม่มีข้อมูล
+            <br>📂 <em>กรุณาตรวจสอบลิงก์ หรือใช้วิธี "วางข้อมูล Notepad (Text Area)" ด้านล่าง เพื่ออัปเดตข้อมูลแบบแมนนวลครับ</em>
+        </div>
+
+        <!-- Card 1: Project Information -->
+        <div class="card">
+            <h3 class="card-title"><span>📝 ข้อมูลโครงการ (Project Info)</span></h3>
+            <div class="form-group">
+                <label>ชื่อโครงการ (Project Name)</label>
+                <input type="text" id="in_project_name" class="form-control" value="">
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>วันที่ (Date)</label>
+                    <input type="date" id="in_date" class="form-control" value="2026-06-16" onchange="runSizingCalculations()">
+                </div>
+                <div class="form-group">
+                    <label>ผู้จัดทำ (Prepared by)</label>
+                    <input type="text" id="in_preparer" class="form-control" value="">
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: UPS Configuration -->
+        <div class="card">
+            <h3 class="card-title"><span>⚡ UPS Configuration</span></h3>
+            
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>UPS Brand</label>
+                    <select id="in_ups_brand" class="form-control" onchange="onUpsBrandSelected()">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Type (Phase)</label>
+                    <select id="in_ups_type" class="form-control" onchange="onUpsTypeSelected()">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>UPS Model</label>
+                    <select id="in_ups_model" class="form-control" onchange="applyUPSDatasheet()">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Power (kVA)</label>
+                    <input type="number" id="in_power_kva" class="form-control" value="20.00" step="0.01" oninput="triggerAutoCalculate()">
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Power (kW)</label>
+                    <input type="number" id="in_power_kw" class="form-control" value="20.00" step="0.01" oninput="triggerAutoCalculate()">
+                </div>
+                <div class="form-group">
+                    <label>Power Factor</label>
+                    <input type="number" id="in_pf" class="form-control" value="1.00" step="0.01" oninput="triggerAutoCalculate()">
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Efficiency (%)</label>
+                    <input type="number" id="in_eff" class="form-control" value="96.00" step="0.1" oninput="triggerAutoCalculate()">
+                </div>
+                <div class="form-group">
+                    <label>Load (%)</label>
+                    <input type="number" id="in_load_pct" class="form-control" value="100" step="1" oninput="triggerAutoCalculate()">
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Load Power (kW)</label>
+                    <input type="number" id="in_load_power" class="form-control" value="20.83" step="0.01" readonly style="background-color: #f9fbfb;">
+                    <span class="helper-text">* (kW × PF × Load(%)) / Eff(%)</span>
+                </div>
+                <div class="form-group">
+                    <label>Backup Time (Min)</label>
+                    <select id="in_backup_time" class="form-control" onchange="triggerAutoCalculate()">
+                        <option value="10">10 Min</option>
+                        <option value="15">15 Min</option>
+                        <option value="20">20 Min</option>
+                        <option value="25">25 Min</option>
+                        <option value="30" selected>30 Min</option>
+                        <option value="45">45 Min</option>
+                        <option value="60">1 Hr (60 Min)</option>
+                        <option value="90">1.5 Hr (90 Min)</option>
+                        <option value="120">2 Hr (120 Min)</option>
+                        <option value="180">3 Hr (180 Min)</option>
+                        <option value="240">4 Hr (240 Min)</option>
+                        <option value="300">5 Hr (300 Min)</option>
+                        <option value="360">6 Hr (360 Min)</option>
+                        <option value="600">10 Hr (600 Min)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- ซ่อน Power Req ไว้เบื้องหลังเพื่อให้สูตรยังทำงานได้สมบูรณ์ 100% -->
+            <input type="hidden" id="in_power_req" value="20.8333">
+        </div>
+
+        <!-- Card 3: Battery Selection -->
+        <div class="card">
+            <h3 class="card-title"><span>🔋 Battery</span></h3>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>ยี่ห้อแบตเตอรี่ (Battery Brand)</label>
+                    <select id="in_battery_brand_select" class="form-control" onchange="onBatteryBrandSelected()">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>รุ่นแบตเตอรี่ (Battery Model)</label>
+                    <select id="in_battery_model_select" class="form-control" onchange="onBatteryModelSelected()">
+                        <!-- Populated dynamically -->
+                    </select>
+                    <span class="helper-text">* เรียงลำดับจากราคาถูกสุดไปแพงสุด</span>
+                </div>
+            </div>
+            <!-- Battery reference value for compatibility -->
+            <input type="hidden" id="in_bat_model" value="-">
+        </div>
+
+        <!-- Card 4: Price Configuration -->
+        <div class="card">
+            <h3 class="card-title"><span>💰 Price</span></h3>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>ราคาแบตฯ ต่อหน่วย</label>
+                    <input type="number" id="in_unit_price" class="form-control" value="0" oninput="runSizingCalculations()">
+                </div>
+                <div class="form-group">
+                    <label>ราคา UPS (UPS Price)</label>
+                    <input type="number" id="in_ups_price" class="form-control" value="0" oninput="runSizingCalculations()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 5: Battery Configuration Specs -->
+        <div class="card" style="margin-bottom: 0;">
+            <h3 class="card-title"><span>⚙️ Battery Configuration</span></h3>
+            
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Volt / Block (V)</label>
+                    <input type="number" id="in_bat_volt_block" class="form-control" value="12.00" oninput="triggerAutoCalculate()">
+                </div>
+                <div class="form-group">
+                    <label>Battery Voltage (Vdc)</label>
+                    <input type="number" id="in_bat_vdc" class="form-control" value="192" oninput="triggerAutoCalculate()">
+                    <span class="helper-text">* ค่ามาตรฐานอ้างอิงจาก UPS</span>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>No. of Strings</label>
+                    <input type="number" id="in_bat_strings" class="form-control" value="1" oninput="runSizingCalculations()">
+                </div>
+                <div class="form-group">
+                    <label>Batt / String (Block)</label>
+                    <input type="number" id="in_bat_per_string" class="form-control" value="32" step="1" style="color: var(--primary-teal); font-weight: bold; background-color: #ffffff; border: 1.5px solid var(--primary-teal);" oninput="runSizingCalculations()">
+                    <span id="bat_per_string_range_note" class="helper-text" style="color: var(--primary-teal); font-weight: 600;">* คำนวณเบื้องต้นอ้างอิงตามค่า Vdc</span>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Batt Total (Blocks)</label>
+                    <input type="text" id="in_bat_total" class="form-control" readonly style="font-weight: bold; color: var(--primary-dark); background-color: #eafaf1; border: 1.5px solid var(--primary-light);">
+                    <span class="helper-text">* No. of Strings × Batt / String (Block)</span>
+                </div>
+                <div class="form-group">
+                    <!-- Space for layout balance -->
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Power Batt / Block (W/Block)</label>
+                    <input type="text" id="in_power_batt_block" class="form-control" readonly style="background-color: #f9fbfb;">
+                </div>
+                <div class="form-group">
+                    <label>Power Batt / Cell (W/Cell)</label>
+                    <input type="text" id="in_power_batt_cell" class="form-control" readonly style="color: var(--highlight-color); font-weight: bold; background-color: #fffaf9;">
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>End Volt / Cell (V)</label>
+                    <input type="text" id="in_end_volt_cell" class="form-control" readonly style="font-weight: bold; color: var(--primary-teal); background-color: #eafaf1;">
+                    <span class="helper-text">* ค้นหาค่าสืบค้นตารางความปลอดภัยอัตโนมัติ</span>
+                </div>
+                <div class="form-group">
+                    <!-- Space for layout balance -->
+                </div>
+            </div>
+
+            <!-- Info Box of matched discharge limit -->
+            <div class="table-ref-container">
+                <div class="table-ref-title">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    Constant Power Discharge Ref (25°C, W/CELL) ณ เวลาที่กำหนด
+                </div>
+                <p style="font-size: 12.5px; color: var(--primary-dark); margin-top: 5px; margin-bottom: 12px; line-height: 1.5; background-color: #eafaf1; padding: 10px; border-radius: 6px; border-left: 4px solid var(--primary-teal);">
+                    <strong>💡 หลักการเลือกชนิดแบตเตอรี่:</strong> แบตเตอรี่รุ่นที่รองรับการใช้งานได้ จะต้องมีพิกัดความสามารถในการจ่ายไฟ <b>(Power Limit W/Cell)</b> ในตารางอ้างอิงด้านล่าง <u>สูงกว่าหรือเท่ากับ</u> ค่าความต้องการ <b>Power Batt / Cell</b> ที่คำนวณได้ด้านบน เพื่อให้มั่นใจว่าแบตเตอรี่สามารถจ่ายกระแสได้ตลอดระยะเวลาสำรองไฟ (Backup Time) ที่กำหนด
+                </p>
+                <div style="font-size: 12px; color: #555;" id="discharge_lookup_info">
+                    กำลังพิกัดดิสชาร์จที่ค้นหาพบจากตารางเทคนิค: - W/Cell
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 6: Price Comparison Tool of all Loaded Models -->
+        <div class="card" style="margin-top: 25px;">
+            <h3 class="card-title"><span>🔄 ตารางเปรียบเทียบราคาแบตเตอรี่ทุกแบรนด์/ทุกรุ่น (Sizing Price Comparison)</span></h3>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: -10px; margin-bottom: 20px;">
+                <p style="font-size: 13px; color: #555; margin: 0;">
+                    เปรียบเทียบจำนวนบล็อกที่ต้องใช้งาน และมูลค่าราคารวมทั้งระบบ UPS ของแบตเตอรี่แต่ละรุ่นในฐานข้อมูลวิศวกรรม <b>(ระบบอัจฉริยะจะคำนวณจำนวนแบตเตอรี่ที่เหมาะสมกับ Load ให้อัตโนมัติในทุกๆ รุ่น)</b>
+                </p>
+                <button id="btn_toggle_db" class="btn-secondary" style="padding: 5px 12px; font-size: 12px; margin-left: 15px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);" onclick="toggleExternalDbCard()">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    จัดการฐานข้อมูล (Expand)
+                </button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="data-table" style="font-size: 13.5px; width: 100%;">
+                    <thead>
+                        <tr style="background-color: var(--primary-teal); color: white;">
+                            <th style="padding: 12px; text-align: left;">แบรนด์ (Brand)</th>
+                            <th style="padding: 12px; text-align: left;">รุ่น (Model)</th>
+                            <th style="padding: 12px; text-align: right;">ขนาดบล็อก (V)</th>
+                            <th style="padding: 12px; text-align: right;">ราคาต่อบล็อก (Unit Price)</th>
+                            <th style="padding: 12px; text-align: right;">จำนวนที่ใช้ (Blocks)</th>
+                            <th style="padding: 12px; text-align: right;">มูลค่าราคารวม (Total Price)</th>
+                            <th style="padding: 12px; text-align: center;">ตัวเลือก</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparison_table_body">
+                        <!-- Populated dynamically via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Card 7: External Database Import (Notepad / Google Sheets Backup) -->
+        <div class="card" id="db_custom_load_card" style="display: none;">
+            <h3 class="card-title">
+                <span>📂 จัดการแหล่งข้อมูลภายนอก (Battery & UPS Database Custom Load)</span>
+            </h3>
+            <div id="db_import_content" style="margin-top: 15px;">
+                <p style="font-size: 13px; color: #555; margin-top: 0; margin-bottom: 20px;">
+                    ฐานข้อมูลเริ่มต้นเชื่อมโยงอัตโนมัติกับ Google Sheets แสนชัยกรุ๊ปแล้ว คุณสามารถใช้วิธีนี้เมื่อต้องการทับข้อมูล หรืออัปเดตไฟล์แบบแมนนวลได้
+                </p>
+                <div class="form-group">
+                    <label>แหล่งข้อมูลนำเข้า (แบตเตอรี่)</label>
+                    <select id="in_import_source" class="form-control" onchange="toggleImportFields()">
+                        <option value="sheet" selected>ดึงข้อมูล Google Sheets (CSV URL)</option>
+                        <option value="textarea">วางข้อมูล Notepad (Text Area)</option>
+                    </select>
+                </div>
+                
+                <div id="import_textarea_group" style="display:none;">
+                    <div class="form-group">
+                        <label>วางข้อมูลดิบแบตเตอรี่ (JSON หรือ CSV)</label>
+                        <textarea id="in_raw_data" class="form-control" style="font-family: monospace; font-size: 11px; height: 150px; background-color: #fafcfc;"></textarea>
+                    </div>
+                </div>
+
+                <div id="import_sheet_group">
+                    <div class="form-group">
+                        <label>ลิงก์ Google Sheets ข้อมูลแบตเตอรี่ (Battery CSV URL)</label>
+                        <input type="url" id="in_sheet_url" class="form-control" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vQJkhVSdGQhL1dRXW5ryDaN48lhYkgIXNhm3hij_LSB1Fjo-nw7-V-rjoPhrMKKUdrtDcuwZ5ARpvX0/pub?output=csv">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>ลิงก์ Google Sheets ข้อมูล UPS (UPS CSV URL)</label>
+                    <input type="url" id="in_ups_sheet_url" class="form-control" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ0FwIQ1gVEyiqhaKuDac1gtvmwMc3-TaDctGVukcrtuwTpPuRt7GRfsZMERl_WRb90e2vbx7euGeea/pub?output=csv" placeholder="วางลิงก์ CSV สำหรับข้อมูล UPS ที่นี่...">
+                    <span class="helper-text">* โครงสร้างคอลัมน์ที่รองรับ: brand, type, model, kva, kw, pf, eff, vdc, load, backup, battery model, price, max_batt</span>
+                </div>
+
+                <button class="btn-secondary" style="width: 100%; padding: 12px; margin-top: 10px;" onclick="loadAllExternalDatabases(false)">
+                    ⚡ ซิงค์และประมวลผลข้อมูลใหม่แมนนวล
+                </button>
+            </div>
+        </div>
+
+        <!-- Big Export Trigger Button -->
+        <div class="btn-container">
+            <button class="btn-primary" onclick="openPreviewModal()">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                Export to PDF / Preview Document
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Modal Overlay for PDF Document Preview -->
+    <div id="previewModal" class="modal-overlay">
+        <div class="modal-content">
+            <!-- Modal Header Toolbar -->
+            <div class="modal-toolbar">
+                <h4 class="modal-toolbar-title">📄 ตัวอย่างเอกสารรายงาน (Report Preview)</h4>
+                <div class="modal-btn-group">
+                    <button class="btn-secondary" onclick="closePreviewModal()">ปิดหน้าต่าง</button>
+                    <button class="btn-accent" onclick="window.print()">
+                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M19 8H5V3H19V8ZM16 11.5C16 12.33 15.33 13 14.5 13C13.67 13 13 12.33 13 11.5C13 10.67 13.67 10 14.5 10C15.33 10 16 10.67 16 11.5ZM22 11V19H18V23H6V19H2V11C2 9.34 3.34 8 5 8H19C20.66 8 22 9.34 22 11ZM16 17H8V21H16V17Z"/></svg>
+                        พิมพ์เอกสาร / บันทึก PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Content - Report Sheet -->
+            <div class="modal-body">
+                <div class="report-sheet" id="print-area">
+                    <div class="report-header">
+                        <h1>DESIGN CALCULATION ON BATTERY SIZING</h1>
+                        <div class="company-name">SANG CHAI GROUP</div>
+                    </div>
+
+                    <table class="meta-table">
+                        <tr>
+                            <td class="meta-label">Project Name</td>
+                            <td id="lbl_project_name"></td>
+                            <td class="meta-label" style="width: 100px;">Date</td>
+                            <td id="lbl_date" style="width: 150px;"></td>
+                        </tr>
+                        <tr>
+                            <td class="meta-label">Prepare by</td>
+                            <td id="lbl_preparer" colspan="3"></td>
+                        </tr>
+                    </table>
+
+                    <div class="section-title">1.) The proposed Uninterruptible Power Supply (UPS)</div>
+                    <table class="data-table">
+                        <tr>
+                            <td>UPS Brand</td>
+                            <td class="value-cell" id="lbl_ups_brand" style="text-align: center;">Kehua</td>
+                            <td style="width: 80px;">Type</td>
+                            <td class="value-cell" id="lbl_ups_type" style="text-align: center;">3 Phase</td>
+                            <td class="unit-cell"></td>
+                        </tr>
+                        <tr>
+                            <td>UPS Model</td>
+                            <td class="value-cell" id="lbl_ups_model" style="text-align: center;" colspan="2">MY20</td>
+                            <td class="unit-cell" colspan="2"></td>
+                        </tr>
+                        <tr>
+                            <td>Power rating of UPS</td>
+                            <td class="value-cell" style="text-align: center;"><span id="lbl_power_kva">20.00</span></td>
+                            <td>kVA</td>
+                            <td class="value-cell" style="text-align: center;"><span id="lbl_power_kw">20.00</span></td>
+                            <td class="unit-cell" style="text-align: left; padding-left: 15px;">kW</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">Output Power Factor of UPS</td>
+                            <td class="value-cell" id="lbl_pf">1.00</td>
+                            <td class="unit-cell">-</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">Inverter efficiency of UPS</td>
+                            <td class="value-cell" id="lbl_eff">96.00</td>
+                            <td class="unit-cell">%</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">Consider the load power at</td>
+                            <td class="value-cell" style="text-align: right;">Load <span id="lbl_load_pct">100</span>% (<span id="lbl_load_power">20.83</span> kW)</td>
+                            <td class="value-cell" style="text-align: right;">at <span id="lbl_backup_time">30</span></td>
+                            <td class="unit-cell" style="text-align: left; padding-left: 15px;">Min.</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td colspan="3">Power requirement to inverter (Power Requirement)</td>
+                            <td class="value-cell" id="lbl_power_req_inverter">20833.33</td>
+                            <td class="unit-cell">W</td>
+                        </tr>
+                    </table>
+
+                    <div class="section-title">2.) The proposed Battery</div>
+                    <table class="data-table">
+                        <tr>
+                            <td>No. of Battery per String</td>
+                            <td class="value-cell" id="lbl_bat_per_string" style="background-color: #eaf2f8;">32</td>
+                            <td class="unit-cell">Block</td>
+                        </tr>
+                        <tr>
+                            <td>No. of Battery String</td>
+                            <td class="value-cell" id="lbl_bat_strings" style="background-color: #eaf2f8;">1.00</td>
+                            <td class="unit-cell">String</td>
+                        </tr>
+                        <tr>
+                            <td>Total Battery for UPS System</td>
+                            <td class="value-cell" id="lbl_total_battery">32</td>
+                            <td class="unit-cell">Block</td>
+                        </tr>
+                        <tr>
+                            <td>Battery voltage per Block</td>
+                            <td class="value-cell" id="lbl_bat_volt_block">12.00</td>
+                            <td class="unit-cell">V</td>
+                        </tr>
+                        <tr>
+                            <td>Battery voltage per String</td>
+                            <td class="value-cell" id="lbl_bat_volt_string">384.00</td>
+                            <td class="unit-cell">V</td>
+                        </tr>
+                        <tr>
+                            <td>Maximum current in the battery system</td>
+                            <td class="value-cell" id="lbl_max_current">59.52</td>
+                            <td class="unit-cell">A</td>
+                        </tr>
+                        <tr>
+                            <td>Power Battery supply to UPS Load per Block (Power Batt / Block)</td>
+                            <td class="value-cell" id="lbl_power_per_block">651.04</td>
+                            <td class="unit-cell">W/Block</td>
+                        </tr>
+                        <tr class="alert-row">
+                            <td class="alert-text">Power Battery supply to UPS Load per Cell (Power Batt / Cell)</td>
+                            <td class="value-cell alert-text" id="lbl_power_per_cell">108.51</td>
+                            <td class="unit-cell alert-text">W/Cell</td>
+                        </tr>
+                        <tr>
+                            <td>End Voltage per Cell</td>
+                            <td class="value-cell" id="lbl_end_volt_cell">1.75</td>
+                            <td class="unit-cell">V</td>
+                        </tr>
+                        <tr>
+                            <td>End Voltage per Block</td>
+                            <td class="value-cell" id="lbl_end_volt_block">10.50</td>
+                            <td class="unit-cell">V</td>
+                        </tr>
+                    </table>
+                    
+                    <table class="data-table" style="margin-top: 10px;">
+                        <tr>
+                            <td style="width: 40%;">Referring to the technical manual of Battery Brand</td>
+                            <td style="font-weight: bold; width: 25%;" id="lbl_bat_brand_display">Sacredsun</td>
+                            <td style="width: 10%; text-align: center;">Model</td>
+                            <td style="font-weight: bold; font-size: 13px; text-align: center;" id="lbl_bat_model">SPG12-215W<br>(12V55Ah)</td>
+                            <td class="unit-cell"></td>
+                        </tr>
+                    </table>
+
+                    <div id="section_price_breakdown" style="display: none;">
+                        <div class="section-title">3.) Estimated Project Cost (Excl. VAT)</div>
+                        <table class="data-table">
+                            <tr>
+                                <td style="width: 50%;">UPS: <strong id="lbl_bd_ups_brand"></strong> - <span id="lbl_bd_ups_model"></span></td>
+                                <td style="text-align: center; width: 15%;">1 Set</td>
+                                <td class="value-cell" id="lbl_bd_ups_price">0.00</td>
+                                <td class="unit-cell">THB</td>
+                            </tr>
+                            <tr>
+                                <td>Battery: <strong id="lbl_bd_bat_brand"></strong> - <span id="lbl_bd_bat_model"></span></td>
+                                <td style="text-align: center;"><span id="lbl_bd_bat_qty"></span> Blocks</td>
+                                <td class="value-cell" id="lbl_bd_bat_price">0.00</td>
+                                <td class="unit-cell">THB</td>
+                            </tr>
+                            <tr style="background-color: #eafaf1; font-size: 15px;">
+                                <td colspan="2" style="text-align: right; font-weight: bold; color: var(--primary-teal);">Total Estimated Cost:</td>
+                                <td class="value-cell" id="lbl_bd_total_price" style="font-weight: bold; color: var(--primary-teal);">0.00</td>
+                                <td class="unit-cell" style="font-weight: bold; color: var(--primary-teal);">THB</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลหลัก UPS Database
+        let upsDatabase = [];
+        const defaultUpsDatabase = [
+            { brand: 'Kehua', type: '1 Phase', model: 'KR1103', kva: 3, kw: 2.7, pf: 0.9, eff: 93, vdc: 72, mid_v: 72, max_batt: 40 },
+            { brand: 'Kehua', type: '1 Phase', model: 'KR1106', kva: 6, kw: 6, pf: 1.0, eff: 94, vdc: 192, mid_v: 192, max_batt: 40 },
+            { brand: 'Kehua', type: '1 Phase', model: 'KR1110', kva: 10, kw: 10, pf: 1.0, eff: 95, vdc: 192, mid_v: 192, max_batt: 40 },
+            { brand: 'Kehua', type: '3 Phase', model: 'MY10', kva: 10, kw: 10, pf: 1.0, eff: 96, vdc: 192, mid_v: 192, max_batt: 40 },
+            { brand: 'Kehua', type: '3 Phase', model: 'MY20', kva: 20, kw: 20, pf: 1.0, eff: 96, vdc: 192, mid_v: 192, max_batt: 40 },
+            { brand: 'Kehua', type: '3 Phase', model: 'MY30', kva: 30, kw: 30, pf: 1.0, eff: 96, vdc: 192, mid_v: 192, max_batt: 40 },
+            { brand: 'Kehua', type: '3 Phase', model: 'MY40', kva: 40, kw: 40, pf: 1.0, eff: 96, vdc: 192, mid_v: 192, max_batt: 40 }
+        ];
+
+        // ตารางหลักข้อมูลแบตเตอรี่ในระบบ
+        let batteryDatabase = {};
+
+        // ฟังก์ชันเพื่อการย่อและขยายการนำเข้าแหล่งข้อมูลภายนอก
+        function toggleExternalDbCard() {
+            const card = document.getElementById('db_custom_load_card');
+            const btn = document.getElementById('btn_toggle_db');
+            if (card.style.display === 'none') {
+                card.style.display = 'block';
+                btn.innerHTML = '<svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg> ซ่อนฐานข้อมูล (Collapse)';
+            } else {
+                card.style.display = 'none';
+                btn.innerHTML = '<svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg> จัดการฐานข้อมูล (Expand)';
+            }
+        }
+
+        // จัดการซ่อนและแสดงช่องนำเข้าตามประเภทแหล่งข้อมูล
+        function toggleImportFields() {
+            const src = document.getElementById('in_import_source').value;
+            if (src === 'textarea') {
+                document.getElementById('import_textarea_group').style.display = 'block';
+                document.getElementById('import_sheet_group').style.display = 'none';
+            } else {
+                document.getElementById('import_textarea_group').style.display = 'none';
+                document.getElementById('import_sheet_group').style.display = 'block';
+            }
+        }
+
+        // เรียกโหลดทั้ง Battery และ UPS
+        function loadAllExternalDatabases(silent = false) {
+            loadExternalDatabase(silent); // โหลดแบตเตอรี่
+            loadExternalUpsDatabase(silent); // โหลด UPS
+        }
+
+        // นำข้อมูลฐานภายนอก (Notepad / Google Sheet) แปลงเป็นฐานข้อมูลแบตเตอรี่ในระบบ
+        function loadExternalDatabase(silent = false) {
+            const src = document.getElementById('in_import_source').value;
+            if (src === 'textarea') {
+                const raw = document.getElementById('in_raw_data').value.trim();
+                if(!raw) return;
+                try {
+                    if (raw.startsWith('[') || raw.startsWith('{')) {
+                        const parsed = JSON.parse(raw);
+                        const items = Array.isArray(parsed) ? parsed : [parsed];
+                        batteryDatabase = {}; // เคลียร์ตารางเดิม
+                        items.forEach(item => {
+                            const key = (item.brand + "_" + item.model).replace(/\s+/g, '_').toLowerCase();
+                            batteryDatabase[key] = {
+                                brand: item.brand,
+                                model: item.model,
+                                volt_block: parseFloat(item.volt_block) || 12,
+                                unit_price: parseFloat(item.unit_price) || 0,
+                                discharge_table: item.discharge_data
+                            };
+                        });
+                    } else {
+                        batteryDatabase = {}; // เคลียร์ตารางเดิม
+                        processCSVData(raw);
+                    }
+                    updateBatteryBrandDropdown();
+                    document.getElementById('local-cors-warning').style.display = 'none'; // ซ่อนเตือนหากนำเข้าสำเร็จ
+                    if (!silent) alert("นำเข้าฐานข้อมูลแบตเตอรี่เรียบร้อย!");
+                } catch (e) {
+                    if (!silent) alert("โครงสร้างข้อมูล Notepad ไม่ถูกต้อง");
+                }
+            } else {
+                let url = document.getElementById('in_sheet_url').value.trim();
+                if (!url) return;
+                
+                // แปลงรูปแบบจาก /pubhtml หรือ /edit ให้เป็น /pub?output=csv ของ Google Sheets อัตโนมัติ
+                if (url.includes('/pubhtml')) {
+                    url = url.replace('/pubhtml', '/pub?output=csv');
+                } else if (url.includes('/edit')) {
+                    let gid = "0";
+                    if (url.includes('gid=')) {
+                        let matches = url.match(/gid=([0-9]+)/);
+                        if (matches) gid = matches[1];
+                    }
+                    url = url.substring(0, url.indexOf('/edit')) + '/pub?gid=' + gid + '&single=true&output=csv';
+                }
+                
+                fetch(url)
+                    .then(res => {
+                        if (!res.ok) throw new Error();
+                        return res.text();
+                    })
+                    .then(data => {
+                        batteryDatabase = {}; // ล้างตัวแปรข้อมูลเดิมออก
+                        processCSVData(data);
+                        updateBatteryBrandDropdown();
+                        document.getElementById('local-cors-warning').style.display = 'none'; // ซ่อนคำเตือนหากซิงค์สำเร็จ
+                        if (!silent) alert("ดึงข้อมูลแบตเตอรี่จาก Google Sheets สำเร็จ!");
+                    })
+                    .catch(() => {
+                        document.getElementById('local-cors-warning').style.display = 'block'; // แสดงคำเตือนถ้าล้มเหลว
+                        if (!silent) alert("เชื่อมต่อ Google Sheets แบตเตอรี่ไม่สำเร็จ ไม่สามารถดึงข้อมูลได้ครับ");
+                    });
+            }
+        }
+
+        // นำข้อมูลฐานภายนอกเข้าสู่ UPS Database
+        function loadExternalUpsDatabase(silent = false) {
+            let url = document.getElementById('in_ups_sheet_url').value.trim();
+            if (!url) return;
+
+            // แปลงรูปแบบจาก /pubhtml หรือ /edit ให้เป็น /pub?output=csv ของ Google Sheets อัตโนมัติ
+            if (url.includes('/pubhtml')) {
+                url = url.replace('/pubhtml', '/pub?output=csv');
+            } else if (url.includes('/edit')) {
+                let gid = "0";
+                if (url.includes('gid=')) {
+                    let matches = url.match(/gid=([0-9]+)/);
+                    if (matches) gid = matches[1];
+                }
+                url = url.substring(0, url.indexOf('/edit')) + '/pub?gid=' + gid + '&single=true&output=csv';
+            }
+
+            fetch(url)
+                .then(res => {
+                    if (!res.ok) throw new Error();
+                    return res.text();
+                })
+                .then(data => {
+                    processUpsCSVData(data);
+                    updateUpsBrandDropdown();
+                    document.getElementById('local-cors-warning').style.display = 'none';
+                    if (!silent) alert("ดึงข้อมูล UPS จาก Google Sheets สำเร็จ!");
+                })
+                .catch(err => {
+                    console.warn("UPS Sheet fetch failed.", err);
+                    upsDatabase = [];
+                    updateUpsBrandDropdown();
+                    document.getElementById('local-cors-warning').style.display = 'block';
+                    if (!silent) alert("เชื่อมต่อ Google Sheets UPS ไม่สำเร็จ ไม่สามารถดึงข้อมูลได้ครับ");
+                });
+        }
+
+        // ฟังก์ชันจัดเก็บข้อมูล UPS CSV ที่รองรับหัวข้อหลากหลายจาก Google Sheets ได้อย่างแม่นยำ
+        function processUpsCSVData(csvText) {
+            const lines = [];
+            let row = [""];
+            let inQuotes = false;
+
+            for (let i = 0; i < csvText.length; i++) {
+                let c = csvText[i];
+                let next = csvText[i+1];
+                if (c === '"') {
+                    if (inQuotes && next === '"') { row[row.length - 1] += '"'; i++; }
+                    else { inQuotes = !inQuotes; }
+                } else if (c === ',' && !inQuotes) {
+                    row.push('');
+                } else if ((c === '\r' || c === '\n') && !inQuotes) {
+                    if (c === '\r' && next === '\n') { i++; }
+                    lines.push(row);
+                    row = [''];
+                } else {
+                    row[row.length - 1] += c;
+                }
+            }
+            if (row.length > 1 || row[0] !== '') {
+                lines.push(row);
+            }
+
+            if (lines.length < 2) return;
+            const headers = lines[0].map(h => h.trim().toLowerCase());
+            
+            // ใช้เทคนิคสแกนคำ (Smart Header Match) เพื่อป้องกันการสะกดหัวคอลัมน์ที่ไม่ตรงกัน
+            let brandKey = headers.findIndex(h => h.includes('brand'));
+            let typeKey = headers.findIndex(h => h.includes('type') || h.includes('phase') || h.includes('เฟส'));
+            let modelKey = headers.findIndex(h => h.includes('model') && !h.includes('bat') && !h.includes('แบต'));
+            let kvaKey = headers.findIndex(h => h.includes('kva'));
+            let kwKey = headers.findIndex(h => h.includes('kw') && !h.includes('req'));
+            let pfKey = headers.findIndex(h => h.includes('pf') || h.includes('factor'));
+            let effKey = headers.findIndex(h => h.includes('eff'));
+            let loadKey = headers.findIndex(h => h.includes('load') && !h.includes('power'));
+            let backupKey = headers.findIndex(h => h.includes('backup') || h.includes('time'));
+            let batModelKey = headers.findIndex(h => h.includes('battery model') || h.includes('รุ่นแบต'));
+            let batPriceKey = headers.findIndex(h => h.includes('ราคาต่อหน่วย') || (h.includes('bat') && h.includes('price')));
+            let upsPriceKey = headers.findIndex(h => h === 'price' || h.includes('ราคา ups') || h.includes('ราคา'));
+            let vdcKey = headers.findIndex(h => h.includes('vdc') || h.includes('volt'));
+            let midVKey = headers.findIndex(h => h.includes('mid_v') || h.includes('mid v') || h === 'mid_v');
+            let maxBattKey = headers.findIndex(h => h.includes('max_batt') || h.includes('max batt') || (h.includes('max') && h.includes('bat')));
+            
+            let newUpsDb = [];
+            
+            const cleanNum = (str) => {
+                if (!str) return 0;
+                return parseFloat(str.replace(/,/g, '')) || 0;
+            };
+
+            for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i];
+                if (cols.length < headers.length) continue;
+                
+                let brandStr = brandKey >= 0 ? cols[brandKey]?.trim() : '';
+                let typeStr = typeKey >= 0 ? cols[typeKey]?.trim() : '1 Phase';
+                let modelStr = modelKey >= 0 ? cols[modelKey]?.trim() : '';
+                
+                // จัดระเบียบข้อความ Type ให้ตรงกัน ป้องกันบั๊กการสะกดผิด (เช่น 1 phase, 1 Phase, 1-Phase)
+                if (typeStr) {
+                    let lowerType = typeStr.toLowerCase();
+                    if (lowerType.includes('1') && (lowerType.includes('phase') || lowerType.includes('เฟส'))) typeStr = '1 Phase';
+                    else if (lowerType.includes('3') && (lowerType.includes('phase') || lowerType.includes('เฟส'))) typeStr = '3 Phase';
+                } else {
+                    typeStr = '1 Phase';
+                }
+
+                if (!brandStr || !modelStr) continue;
+
+                newUpsDb.push({
+                    brand: brandStr,
+                    type: typeStr,
+                    model: modelStr,
+                    kva: kvaKey >= 0 ? cleanNum(cols[kvaKey]) : 0,
+                    kw: kwKey >= 0 ? cleanNum(cols[kwKey]) : 0,
+                    pf: pfKey >= 0 ? cleanNum(cols[pfKey]) : 1.0,
+                    eff: effKey >= 0 ? cleanNum(cols[effKey]) : 96.0,
+                    load: loadKey >= 0 ? cleanNum(cols[loadKey]) : 100,
+                    backup_time: backupKey >= 0 ? cleanNum(cols[backupKey]) : 30,
+                    ups_price: upsPriceKey >= 0 ? cleanNum(cols[upsPriceKey]) : 0,
+                    battery_model: batModelKey >= 0 ? cols[batModelKey]?.trim() : '-',
+                    battery_price: batPriceKey >= 0 ? cleanNum(cols[batPriceKey]) : 0,
+                    vdc: vdcKey >= 0 ? cleanNum(cols[vdcKey]) : 192,
+                    mid_v: midVKey >= 0 ? cleanNum(cols[midVKey]) : (vdcKey >= 0 ? cleanNum(cols[vdcKey]) : 192),
+                    max_batt: maxBattKey >= 0 ? cleanNum(cols[maxBattKey]) : 40
+                });
+            }
+
+            if (newUpsDb.length > 0) {
+                upsDatabase = newUpsDb;
+            }
+        }
+
+        // ฟังก์ชันแยกและจัดเก็บข้อมูล CSV สำหรับ Battery
+        function processCSVData(csvText) {
+            const lines = [];
+            let row = [""];
+            let inQuotes = false;
+
+            // คลายโครงสร้าง CSV เพื่อรองรับเครื่องหมายจุลภาคและเครื่องหมายคำพูดคู่
+            for (let i = 0; i < csvText.length; i++) {
+                let c = csvText[i];
+                let next = csvText[i+1];
+                if (c === '"') {
+                    if (inQuotes && next === '"') { row[row.length - 1] += '"'; i++; }
+                    else { inQuotes = !inQuotes; }
+                } else if (c === ',' && !inQuotes) {
+                    row.push('');
+                } else if ((c === '\r' || c === '\n') && !inQuotes) {
+                    if (c === '\r' && next === '\n') { i++; }
+                    lines.push(row);
+                    row = [''];
+                } else {
+                    row[row.length - 1] += c;
+                }
+            }
+            if (row.length > 1 || row[0] !== '') {
+                lines.push(row);
+            }
+
+            if (lines.length < 2) return;
+            const headers = lines[0].map(h => h.trim().toLowerCase());
+            
+            for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i];
+                if (cols.length < headers.length) continue;
+                
+                const item = {};
+                headers.forEach((h, idx) => {
+                    item[h] = cols[idx] ? cols[idx].trim() : '';
+                });
+                
+                if (!item.brand || !item.model) continue;
+
+                const key = (item.brand + "_" + item.model).replace(/\s+/g, '_').toLowerCase();
+                const backupMin = parseInt(item.backup_time) || 30;
+                const volt_block = parseFloat(item.volt_block) || 12;
+                const unit_price = parseFloat(item.unit_price) || 0;
+
+                const v180 = parseFloat(item.w_1_80) || 0;
+                const v175 = parseFloat(item.w_1_75) || 0;
+                const v170 = parseFloat(item.w_1_70) || 0;
+                const v167 = parseFloat(item.w_1_67) || 0;
+                const v165 = parseFloat(item.w_1_65) || 0;
+                const v160 = parseFloat(item.w_1_60) || 0;
+
+                if (!batteryDatabase[key]) {
+                    batteryDatabase[key] = {
+                        brand: item.brand,
+                        model: item.model,
+                        volt_block: volt_block,
+                        unit_price: unit_price,
+                        discharge_table: {}
+                    };
+                }
+                
+                batteryDatabase[key].discharge_table[backupMin] = {
+                    1.80: v180, 1.75: v175, 1.70: v170, 1.67: v167, 1.65: v165, 1.60: v160
+                };
+            }
+        }
+
+        // อัปเดต Dropdown แบรนด์ UPS
+        function updateUpsBrandDropdown() {
+            const brandSelect = document.getElementById('in_ups_brand');
+            if(!brandSelect) return;
+            brandSelect.innerHTML = "";
+
+            const uniqueBrands = [...new Set(upsDatabase.map(item => item.brand))].sort();
+            uniqueBrands.forEach(brand => {
+                brandSelect.add(new Option(brand, brand));
+            });
+
+            onUpsBrandSelected();
+        }
+
+        // เมื่อเลือก UPS Brand ให้อัปเดต Type
+        function onUpsBrandSelected() {
+            const brandSelect = document.getElementById('in_ups_brand');
+            const selectedBrand = brandSelect.value;
+            const typeSelect = document.getElementById('in_ups_type');
+            if(!typeSelect) return;
+
+            typeSelect.innerHTML = "";
+            const types = [...new Set(upsDatabase.filter(item => item.brand === selectedBrand).map(item => item.type))].sort();
+            types.forEach(t => {
+                typeSelect.add(new Option(t, t));
+            });
+
+            onUpsTypeSelected();
+        }
+
+        // เมื่อเลือก UPS Type ให้อัปเดต Model
+        function onUpsTypeSelected() {
+            const brand = document.getElementById('in_ups_brand').value;
+            const type = document.getElementById('in_ups_type').value;
+            const modelSelect = document.getElementById('in_ups_model');
+            if(!modelSelect) return;
+
+            modelSelect.innerHTML = "";
+            const models = upsDatabase.filter(item => item.brand === brand && item.type === type);
+            models.forEach(m => {
+                modelSelect.add(new Option(m.model, m.model));
+            });
+
+            applyUPSDatasheet();
+        }
+
+        // นำข้อมูลสลับไปติดตั้งเมื่อมีการเลือกเปลี่ยนรุ่น UPS
+        function applyUPSDatasheet() {
+            const brand = document.getElementById('in_ups_brand').value;
+            const type = document.getElementById('in_ups_type').value;
+            const model = document.getElementById('in_ups_model').value;
+            
+            const data = upsDatabase.find(item => item.brand === brand && item.type === type && item.model === model);
+            if(data) {
+                document.getElementById('in_power_kva').value = (data.kva !== undefined) ? parseFloat(data.kva).toFixed(2) : "0.00";
+                document.getElementById('in_power_kw').value = (data.kw !== undefined) ? parseFloat(data.kw).toFixed(2) : "0.00";
+                document.getElementById('in_pf').value = (data.pf !== undefined) ? parseFloat(data.pf).toFixed(2) : "1.00";
+                document.getElementById('in_eff').value = (data.eff !== undefined) ? parseFloat(data.eff).toFixed(2) : "96.00";
+                
+                if(data.mid_v !== undefined) {
+                    document.getElementById('in_bat_vdc').value = data.mid_v;
+                } else if(data.vdc !== undefined) {
+                    document.getElementById('in_bat_vdc').value = data.vdc;
+                }
+                
+                // ดึงค่า Load % และ UPS Price
+                if(data.load !== undefined) document.getElementById('in_load_pct').value = data.load;
+                document.getElementById('in_ups_price').value = data.ups_price ? data.ups_price : 0;
+
+                // ดึงเวลาสำรองไฟ Backup Time
+                if(data.backup_time) {
+                    let btSelect = document.getElementById('in_backup_time');
+                    if([...btSelect.options].some(o => o.value == data.backup_time)) {
+                        btSelect.value = data.backup_time;
+                    }
+                }
+
+                // ดึงข้อมูล Battery Model อัตโนมัติไปที่ Dropdown รุ่นแบตเตอรี่ใน Card 3
+                if(data.battery_model && data.battery_model !== '-') {
+                    let matchedKey = null;
+                    for(let k in batteryDatabase) {
+                        if(batteryDatabase[k].model.toLowerCase().includes(data.battery_model.toLowerCase()) || 
+                           data.battery_model.toLowerCase().includes(batteryDatabase[k].model.toLowerCase())) {
+                            matchedKey = k;
+                            break;
+                        }
+                    }
+                    if(matchedKey) {
+                        document.getElementById('in_battery_brand_select').value = batteryDatabase[matchedKey].brand;
+                        onBatteryBrandSelected();
+                        document.getElementById('in_battery_model_select').value = matchedKey;
+                    }
+                }
+                
+                triggerAutoCalculate();
+            }
+        }
+
+        // แสดงผลแบรนด์ทั้งหมดแบบไม่ซ้ำลงใน dropdown (แบตเตอรี่)
+        function updateBatteryBrandDropdown() {
+            const brandSelect = document.getElementById('in_battery_brand_select');
+            if(!brandSelect) return;
+            
+            brandSelect.innerHTML = "";
+            const uniqueBrands = [];
+            for (let key in batteryDatabase) {
+                const brand = batteryDatabase[key].brand;
+                if (!uniqueBrands.includes(brand)) {
+                    uniqueBrands.push(brand);
+                }
+            }
+            
+            // เรียงลำดับตัวอักษรยี่ห้อ
+            uniqueBrands.sort();
+            
+            uniqueBrands.forEach(brand => {
+                const option = document.createElement('option');
+                option.value = brand;
+                option.innerText = brand;
+                brandSelect.appendChild(option);
+            });
+
+            onBatteryBrandSelected();
+        }
+
+        // แสดงผลเฉพาะรุ่นของแบรนด์ที่เลือก โดยคัดเรียงลำดับราคาจากถูกไปแพง (แบตเตอรี่)
+        function onBatteryBrandSelected() {
+            const brandSelect = document.getElementById('in_battery_brand_select');
+            const selectedBrand = brandSelect.value;
+            const modelSelect = document.getElementById('in_battery_model_select');
+            if(!modelSelect) return;
+
+            modelSelect.innerHTML = "";
+            const modelsOfBrand = [];
+            for (let key in batteryDatabase) {
+                const item = batteryDatabase[key];
+                if (item.brand === selectedBrand) {
+                    modelsOfBrand.push({ key: key, ...item });
+                }
+            }
+
+            // เรียงลำดับจากถูกไปแพง (เรียงตาม unit_price)
+            modelsOfBrand.sort((a, b) => a.unit_price - b.unit_price);
+
+            modelsOfBrand.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.key;
+                option.innerText = `${item.model} (฿${item.unit_price.toLocaleString('th-TH')}/Block)`;
+                modelSelect.appendChild(option);
+            });
+
+            onBatteryModelSelected();
+        }
+
+        // ตรวจจับเมื่อเลือกรุ่นแบตเตอรี่เพื่อปรับค่าวิศวกรรมแบบไดนามิก
+        function onBatteryModelSelected() {
+            const key = document.getElementById('in_battery_model_select').value;
+            const item = batteryDatabase[key];
+            if (item) {
+                document.getElementById('in_bat_volt_block').value = item.volt_block.toFixed(2);
+                document.getElementById('in_bat_model').value = `${item.brand} ${item.model}`;
+                document.getElementById('in_unit_price').value = item.unit_price;
+                
+                triggerAutoCalculate();
+            }
+        }
+
+        // ค้นหาค่า End Volt / Cell ที่ปลอดภัยและสูงกว่าความต้องการในระดับนาทีที่ระบุ
+        function lookupOptimalEndVoltage(backupMin, targetWCell, currentDischargeTable) {
+            const row = currentDischargeTable[backupMin];
+            if (!row) {
+                return null; // กรณีไม่มีข้อมูลแถว
+            }
+
+            // เรียงลำดับแรงดันตกคร่อมที่จะเลือกใช้ (เลือกค่า End Voltage ที่สูงสุดเป็นอันดับแรกเพื่อถนอมอายุแบต)
+            const candidateVolts = [1.80, 1.75, 1.70, 1.67, 1.65, 1.60];
+            for (let v of candidateVolts) {
+                if (row[v] >= targetWCell) {
+                    return { volt: v, maxCapacity: row[v] };
+                }
+            }
+            return null; // แบตเตอรี่รุ่นนี้ไม่ผ่านเกณฑ์โหลดที่ต้องการ
+        }
+
+        // ฟังก์ชันคำนวณ Load Power(kW) และ Power Requirement (kW) อัตโนมัติ
+        function autoCalculatePowerReq() {
+            const kw = parseFloat(document.getElementById('in_power_kw').value) || 0;
+            const pf = parseFloat(document.getElementById('in_pf').value) || 1.0;
+            const eff = parseFloat(document.getElementById('in_eff').value) || 96.0;
+            const loadPct = parseFloat(document.getElementById('in_load_pct').value) || 100;
+            
+            // สูตรใหม่: Load Power (kW) = (Power (kW) × Power Factor × Load (%)) / Efficiency (%)
+            const loadPowerKW = (kw * pf * (loadPct / 100)) / (eff / 100);
+            document.getElementById('in_load_power').value = loadPowerKW.toFixed(2);
+
+            // คำนวณ Power Requirement (kW) โดยใช้ Load Power ที่คำนวณได้
+            const powerReqKW = loadPowerKW;
+            document.getElementById('in_power_req').value = powerReqKW.toFixed(4);
+        }
+
+        // 🧠 ระบบอัจฉริยะ: คำนวณออกแบบหาจำนวนแบตเตอรี่ (Total, Strings, Blocks) อัตโนมัติตาม Load
+        function autoCalculateBatteryQuantity() {
+            const powerReqKW = parseFloat(document.getElementById('in_power_req').value) || 0;
+            const powerReqW = powerReqKW * 1000;
+            
+            const backupMin = parseInt(document.getElementById('in_backup_time').value) || 30;
+            const batteryKey = document.getElementById('in_battery_model_select').value;
+            const activeBattery = batteryDatabase[batteryKey];
+
+            if (!activeBattery || !activeBattery.discharge_table[backupMin]) return;
+
+            // หาความสามารถสูงสุดในการจ่ายไฟ W/Cell ของแบตเตอรี่รุ่นนี้ ที่ End Volt ต่ำสุด (1.60V หรือเท่าที่มี)
+            const row = activeBattery.discharge_table[backupMin];
+            let maxWPerCell = row[1.60] || row[1.65] || row[1.67] || row[1.70] || row[1.75] || row[1.80];
+
+            if (!maxWPerCell) return;
+
+            // 1. คำนวณจำนวนแบตเตอรี่ขั้นต่ำ (Batt Total) ที่ทำให้ W/Cell ไม่เกินลิมิต (ประหยัดลูกแบตที่สุด)
+            let battTotal = Math.ceil(powerReqW / (maxWPerCell * 6));
+
+            // เพิ่มเงื่อนไข: ตรวจสอบซ้ำกับ Battery Voltage (Vdc) หาร Volt / Block (V)
+            const vdc = parseFloat(document.getElementById('in_bat_vdc').value) || 192;
+            const voltBlock = parseFloat(document.getElementById('in_bat_volt_block').value) || 12;
+            const minBlocksFromVdc = Math.ceil(vdc / voltBlock);
+            
+            // ถ้าจำนวนแบตค่าใดมากกว่าให้ยึดค่านั้น
+            battTotal = Math.max(battTotal, minBlocksFromVdc);
+
+            // ดึงข้อมูลพิกัด UPS เพื่อดูข้อจำกัด Max_Batt
+            const upsModel = document.getElementById('in_ups_model').value;
+            const brand = document.getElementById('in_ups_brand').value;
+            const type = document.getElementById('in_ups_type').value;
+            const upsData = upsDatabase.find(item => item.brand === brand && item.type === type && item.model === upsModel);
+
+            // 2. ตรวจสอบข้อจำกัดพื้นที่ตู้ UPS (Max_Batt) 
+            let maxBattLimit = upsData && upsData.max_batt ? parseInt(upsData.max_batt) : 40; 
+            document.getElementById('bat_per_string_range_note').innerHTML = `* โควต้าพื้นที่ (Max_Batt): ไม่เกิน ${maxBattLimit} Blocks/String`;
+            
+            let strings = 1;
+            let battPerString = battTotal;
+
+            if (battTotal > maxBattLimit) {
+                // ถ้าจำนวนที่ต้องใช้เกินโควต้าตู้ ให้เพิ่มจำนวน String มาหาร
+                strings = Math.ceil(battTotal / maxBattLimit);
+                battPerString = Math.ceil(battTotal / strings);
+            }
+
+            // นำผลลัพธ์ใส่กลับไปที่หน้าจอเพื่อให้ระบบคำนวณขั้นสุดท้าย
+            document.getElementById('in_bat_strings').value = strings;
+            document.getElementById('in_bat_per_string').value = battPerString;
+        }
+
+        // ฟังก์ชัน Trigger รวมเมื่อโหลดหรือข้อมูลเปลี่ยน เพื่อคำนวณ Auto-Sizing แบบเบ็ดเสร็จ
+        function triggerAutoCalculate() {
+            autoCalculatePowerReq();
+            autoCalculateBatteryQuantity();
+            runSizingCalculations();
+        }
+
+        // ประมวลผลและแสดงผลตารางเปรียบเทียบราคาของแบตเตอรี่ทุกรุ่นที่มีในฐานข้อมูล (ทำงานแบบ Auto-Size ในตัว)
+        function renderComparisonTable(currentVoltBlock) {
+            const tbody = document.getElementById('comparison_table_body');
+            if (!tbody) return;
+            tbody.innerHTML = "";
+
+            const activeKey = document.getElementById('in_battery_model_select').value;
+            const list = [];
+            
+            const backupMin = parseInt(document.getElementById('in_backup_time').value) || 30;
+            const powerReqKW = parseFloat(document.getElementById('in_power_req').value) || 0;
+            const powerReqW = powerReqKW * 1000;
+            const upsPrice = parseFloat(document.getElementById('in_ups_price').value) || 0;
+
+            const upsModel = document.getElementById('in_ups_model').value;
+            const upsBrandStr = document.getElementById('in_ups_brand').value;
+            const typeStr = document.getElementById('in_ups_type').value;
+            const upsData = upsDatabase.find(item => item.brand === upsBrandStr && item.type === typeStr && item.model === upsModel);
+            const maxBattLimit = upsData && upsData.max_batt ? parseInt(upsData.max_batt) : 40;
+            
+            const vdc = parseFloat(document.getElementById('in_bat_vdc').value) || 192;
+
+            for (let key in batteryDatabase) {
+                const item = batteryDatabase[key];
+
+                const row = item.discharge_table[backupMin];
+                if (!row) continue;
+
+                const maxWPerCell = row[1.60] || row[1.65] || row[1.67] || row[1.70] || row[1.75] || row[1.80];
+                if (!maxWPerCell) continue;
+
+                // Auto-Size สำหรับแบตเตอรี่รุ่นนี้
+                let battTotal = Math.ceil(powerReqW / (maxWPerCell * 6));
+                
+                // เพิ่มเงื่อนไข: ตรวจสอบซ้ำกับ Battery Voltage (Vdc) หาร Volt / Block (V)
+                let minBlocksFromVdc = Math.ceil(vdc / item.volt_block);
+                battTotal = Math.max(battTotal, minBlocksFromVdc);
+                
+                let strings = 1;
+                let battPerString = battTotal;
+
+                if (battTotal > maxBattLimit) {
+                    strings = Math.ceil(battTotal / maxBattLimit);
+                    battPerString = Math.ceil(battTotal / strings);
+                    battTotal = strings * battPerString; // คำนวณยอดรวมใหม่หลังปัดเศษ String
+                }
+
+                const powerPerCell = powerReqW / (battTotal * 6);
+                const lookupResult = lookupOptimalEndVoltage(backupMin, powerPerCell, item.discharge_table);
+                
+                // ถ้ารุ่นนี้ผ่านเกณฑ์การจ่ายไฟที่เวลาสำรองไฟนี้
+                if (lookupResult !== null) {
+                    list.push({ 
+                        key: key, 
+                        ...item, 
+                        computedTotalBlocks: battTotal, 
+                        computedTotalPrice: (battTotal * item.unit_price) + upsPrice,
+                        strings: strings
+                    });
+                }
+            }
+
+            // เรียงลำดับจากถูกไปแพง (เรียงตามราคารวมระบบรวมโครงการ = ราคาแบตทั้งหมด + ราคา UPS)
+            list.sort((a, b) => a.computedTotalPrice - b.computedTotalPrice);
+            
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 25px; color: var(--highlight-color); font-weight: bold; background-color: #fdf5f0;">⚠️ ไม่มีแบตเตอรี่รุ่นใดในฐานข้อมูลที่สามารถรองรับโหลดและเวลา Backup Time ที่กำหนดได้ (กำลัง W/Cell ไม่เพียงพอ)</td></tr>`;
+                return;
+            }
+
+            list.forEach(item => {
+                const isSelected = (item.key === activeKey);
+                const rowStyle = isSelected ? 'style="background-color: #eafaf1; font-weight: bold; border-left: 4px solid var(--primary-light);"' : '';
+                const actionBtn = isSelected 
+                    ? '<span style="color: var(--primary-teal); font-weight: bold;">✔️ ใช้งานอยู่ (Active)</span>' 
+                    : `<button class="btn-secondary" style="padding: 4px 10px; font-size: 12px; margin: 0;" onclick="selectCompareModel('${item.key}')">เลือกใช้งาน</button>`;
+
+                const stringsHtml = item.strings > 4 
+                    ? `<span style="font-size: 11.5px; color: var(--highlight-color); font-weight: bold;">(${item.strings} Strings)</span>`
+                    : `<span style="font-size: 11.5px; color: #7f8c8d;">(${item.strings} Strings)</span>`;
+
+                const tr = document.createElement('tr');
+                if (isSelected) {
+                    tr.setAttribute('style', 'background-color: #eafaf1; font-weight: bold; border-left: 4px solid var(--primary-light);');
+                }
+                tr.innerHTML = `
+                    <td style="padding: 12px; text-align: left;">${item.brand}</td>
+                    <td style="padding: 12px; text-align: left;">${item.model}</td>
+                    <td style="padding: 12px; text-align: right;">${item.volt_block.toFixed(0)} V</td>
+                    <td style="padding: 12px; text-align: right;">${item.unit_price > 0 ? '฿' + item.unit_price.toLocaleString('th-TH') : 'ไม่มีข้อมูล'}</td>
+                    <td style="padding: 12px; text-align: right;">${item.computedTotalBlocks.toFixed(0)} Blocks <br>${stringsHtml}</td>
+                    <td style="padding: 12px; text-align: right; color: var(--primary-teal); font-weight: bold;">${item.computedTotalPrice > 0 ? '฿' + item.computedTotalPrice.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : 'ไม่มีราคา'}</td>
+                    <td style="padding: 12px; text-align: center;">${actionBtn}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ฟังก์ชันสลับรุ่นแบตเตอรี่จากตารางเปรียบเทียบราคา
+        function selectCompareModel(key) {
+            const item = batteryDatabase[key];
+            if (item) {
+                document.getElementById('in_battery_brand_select').value = item.brand;
+                onBatteryBrandSelected();
+                document.getElementById('in_battery_model_select').value = key;
+                onBatteryModelSelected();
+            }
+        }
+
+        // ฟังก์ชันประมวลผลคำนวณและอัปเดตสเปคเชิงวิศวกรรม
+        function runSizingCalculations() {
+            const voltBlock = parseFloat(document.getElementById('in_bat_volt_block').value) || 12;
+            const stringsInput = document.getElementById('in_bat_strings');
+            const strings = parseFloat(stringsInput.value) || 1;
+            const backupMin = parseInt(document.getElementById('in_backup_time').value) || 30;
+
+            // ตรวจสอบเงื่อนไขถ้า Strings > 4 ให้เตือนด้วยการเปลี่ยนสีแดง
+            if (strings > 4) {
+                stringsInput.style.color = '#ffffff';
+                stringsInput.style.backgroundColor = 'var(--highlight-color)';
+            } else {
+                stringsInput.style.color = 'var(--text-dark)';
+                stringsInput.style.backgroundColor = '#ffffff';
+            }
+
+            // ดึงข้อมูลแบตเตอรี่ที่เลือก
+            const batteryKey = document.getElementById('in_battery_model_select').value;
+            const activeBattery = batteryDatabase[batteryKey];
+
+            // 1. รับค่า Power Requirement (kW) ที่คำนวณและซ่อนอยู่
+            const powerReqKW = parseFloat(document.getElementById('in_power_req').value) || 0;
+
+            // 2. รับค่า Batt / String (Block) ที่ผู้ใช้ระบุ (หรือจากระบบ Auto-Sizing คำนวณให้)
+            const batPerString = parseFloat(document.getElementById('in_bat_per_string').value) || 0;
+
+            // 3. คำนวณหาค่า Batt Total (Blocks) = No. of Strings * Batt / String (Block)
+            const totalBatteryBlocks = strings * batPerString;
+            document.getElementById('in_bat_total').value = totalBatteryBlocks.toFixed(0);
+
+            // 4. คำนวณหาค่า Power Batt / Block (W/Block) = Power Requirement (W) / Batt Total
+            const powerRequirementW = powerReqKW * 1000;
+            const powerBattBlock = totalBatteryBlocks > 0 ? (powerRequirementW / totalBatteryBlocks) : 0;
+            document.getElementById('in_power_batt_block').value = powerBattBlock.toFixed(2) + " W";
+
+            // 5. คำนวณหาค่า Power Batt / Cell (W/Cell) = Power Batt / Block / 6
+            const powerBattCell = powerBattBlock / 6;
+            document.getElementById('in_power_batt_cell').value = powerBattCell.toFixed(2) + " W";
+
+            // 6. สแกนตาราง Constant Power Discharge
+            if (!activeBattery) {
+                document.getElementById('in_end_volt_cell').value = "N/A";
+                document.getElementById('discharge_lookup_info').innerText = "ไม่พบข้อมูลแบตเตอรี่ในระบบ กรุณาตรวจสอบฐานข้อมูล";
+                renderComparisonTable(voltBlock);
+                return;
+            }
+            
+            const activeTable = activeBattery.discharge_table;
+            const lookupResult = lookupOptimalEndVoltage(backupMin, powerBattCell, activeTable);
+            
+            if (lookupResult) {
+                document.getElementById('in_end_volt_cell').value = lookupResult.volt.toFixed(2);
+            } else {
+                document.getElementById('in_end_volt_cell').value = "N/A"; // กรณีสเปคแบตเตอรี่ไม่เพียงพอ
+            }
+            
+            // อัปเดตช่อง Constant Power Discharge Ref (25°C, W/CELL)
+            const rowData = activeTable[backupMin];
+            if (rowData) {
+                let tableHtml = `
+                    <div style="font-weight: bold; margin-bottom: 5px; color: ${lookupResult ? 'var(--primary-dark)' : 'var(--highlight-color)'};">
+                        ${lookupResult ? `ข้อมูลดิสชาร์จ ณ เวลา ${backupMin} นาที:` : `⚠️ แบตเตอรี่รุ่นนี้ไม่สามารถรองรับโหลดได้ ณ เวลา ${backupMin} นาที:`}
+                    </div>
+                    <table class="lookup-inner-table">
+                        <thead>
+                            <tr>
+                                <th>End Volt / Cell (V)</th>
+                                <th style="text-align: right;">Power Limit (W/Cell)</th>
+                                <th style="text-align: center;">สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                const volts = [1.80, 1.75, 1.70, 1.67, 1.65, 1.60];
+                volts.forEach(v => {
+                    const isSelected = lookupResult && (Math.abs(v - lookupResult.volt) < 0.001);
+                    const rowClass = isSelected ? 'class="active-lookup-row"' : '';
+                    const statusText = isSelected ? '✔️ เลือกใช้อัตโนมัติ' : (rowData[v] >= powerBattCell ? 'ใช้งานได้' : '<span style="color: var(--highlight-color);">❌ กำลังไม่พอ</span>');
+                    
+                    tableHtml += `
+                        <tr ${rowClass}>
+                            <td>${v.toFixed(2)} V</td>
+                            <td style="text-align: right; font-weight: bold;">${rowData[v]} W</td>
+                            <td style="text-align: center; font-size: 11px;">${statusText}</td>
+                        </tr>
+                    `;
+                });
+                
+                tableHtml += `
+                        </tbody>
+                    </table>
+                `;
+                document.getElementById('discharge_lookup_info').innerHTML = tableHtml;
+            } else {
+                document.getElementById('discharge_lookup_info').innerText = "ขออภัย! ไม่พบพิกัดเวลาในตารางของข้อมูลแบตเตอรี่ชุดนี้";
+            }
+
+            // แสดงรายงานผลตารางราคาเปรียบเทียบในโครงการ
+            renderComparisonTable(voltBlock);
+        }
+
+        // นำข้อมูลฝั่งควบคุมและผลคำนวณมาอัปเดตลงบนตัวรายงานจริงก่อนพิมพ์
+        function generateReportValues() {
+            const projName = document.getElementById('in_project_name').value;
+            const rawDate = document.getElementById('in_date').value;
+            let dateVal = rawDate;
+            if(rawDate && rawDate.includes('-')) {
+                const [year, month, day] = rawDate.split('-');
+                dateVal = `${day}/${month}/${year}`;
+            }
+
+            const prepVal = document.getElementById('in_preparer').value;
+            const upsBrand = document.getElementById('in_ups_brand').value;
+            const upsType = document.getElementById('in_ups_type').value;
+            const upsModel = document.getElementById('in_ups_model').value;
+            
+            const kva = parseFloat(document.getElementById('in_power_kva').value) || 0;
+            const kw = parseFloat(document.getElementById('in_power_kw').value) || 0;
+            const pf = parseFloat(document.getElementById('in_pf').value) || 1.0;
+            const eff = parseFloat(document.getElementById('in_eff').value) || 96.0;
+            
+            const loadPct = document.getElementById('in_load_pct').value;
+            const loadKW = parseFloat(document.getElementById('in_load_power').value) || 0;
+            const loadW = loadKW * 1000;
+            const minTime = document.getElementById('in_backup_time').value;
+
+            const voltBlock = parseFloat(document.getElementById('in_bat_volt_block').value) || 12;
+            const batPerString = parseFloat(document.getElementById('in_bat_per_string').value) || 0;
+            const batStrings = parseFloat(document.getElementById('in_bat_strings').value) || 0;
+            
+            const calculatedEndVoltCellStr = document.getElementById('in_end_volt_cell').value;
+            const calculatedEndVoltCell = parseFloat(calculatedEndVoltCellStr) || 0;
+            
+            const batteryKey = document.getElementById('in_battery_model_select').value;
+            const activeBattery = batteryDatabase[batteryKey] || { brand: "-", model: "-" };
+            const unitPrice = parseFloat(document.getElementById('in_unit_price').value) || 0;
+            const upsPriceVal = parseFloat(document.getElementById('in_ups_price').value) || 0;
+
+            const powerReqKW = parseFloat(document.getElementById('in_power_req').value) || 0;
+            const powerReqW = powerReqKW * 1000;
+
+            const totalBattery = batPerString * batStrings;
+            const batVoltString = voltBlock * batPerString;
+            
+            let endVoltBlock = 0;
+            if (calculatedEndVoltCell > 0) {
+                endVoltBlock = calculatedEndVoltCell * 6;
+            }
+            
+            let maxCurrent = 0;
+            if (endVoltBlock > 0 && batPerString > 0) {
+                maxCurrent = loadW / (endVoltBlock * batPerString);
+            }
+            
+            const powerPerBlock = totalBattery > 0 ? (powerReqW / totalBattery) : 0;
+            const powerPerCell = powerPerBlock / 6;
+
+            // นำข้อมูลแสดงผล
+            document.getElementById('lbl_project_name').innerText = projName;
+            document.getElementById('lbl_date').innerText = dateVal;
+            document.getElementById('lbl_preparer').innerText = prepVal;
+            
+            document.getElementById('lbl_ups_brand').innerText = upsBrand;
+            document.getElementById('lbl_ups_type').innerText = upsType;
+            document.getElementById('lbl_ups_model').innerText = upsModel;
+            document.getElementById('lbl_power_kva').innerText = kva.toFixed(2);
+            document.getElementById('lbl_power_kw').innerText = kw.toFixed(2);
+            document.getElementById('lbl_pf').innerText = pf.toFixed(2);
+            document.getElementById('lbl_eff').innerText = eff.toFixed(2);
+            
+            document.getElementById('lbl_load_pct').innerText = loadPct;
+            document.getElementById('lbl_load_power').innerText = loadKW.toFixed(2);
+            document.getElementById('lbl_backup_time').innerText = minTime;
+            
+            document.getElementById('lbl_power_req_inverter').innerText = powerReqW.toFixed(2);
+            document.getElementById('lbl_bat_per_string').innerText = batPerString.toFixed(0);
+            
+            const lblBatStrings = document.getElementById('lbl_bat_strings');
+            lblBatStrings.innerText = batStrings.toFixed(0);
+            if (batStrings > 4) {
+                lblBatStrings.classList.add('alert-text');
+                lblBatStrings.style.backgroundColor = '#fdf5f0';
+            } else {
+                lblBatStrings.classList.remove('alert-text');
+                lblBatStrings.style.backgroundColor = '#eaf2f8';
+            }
+
+            document.getElementById('lbl_total_battery').innerText = totalBattery.toFixed(0);
+            document.getElementById('lbl_bat_volt_block').innerText = voltBlock.toFixed(2);
+            document.getElementById('lbl_bat_volt_string').innerText = batVoltString.toFixed(2);
+            document.getElementById('lbl_max_current').innerText = maxCurrent > 0 ? maxCurrent.toFixed(2) : "N/A";
+            document.getElementById('lbl_power_per_block').innerText = powerPerBlock.toFixed(2);
+            document.getElementById('lbl_power_per_cell').innerText = powerPerCell.toFixed(2);
+            
+            // กรณีแบตเตอรี่ไม่เพียงพอ
+            if (calculatedEndVoltCell > 0) {
+                document.getElementById('lbl_end_volt_cell').innerText = calculatedEndVoltCell.toFixed(2);
+                document.getElementById('lbl_end_volt_block').innerText = endVoltBlock.toFixed(2);
+            } else {
+                document.getElementById('lbl_end_volt_cell').innerHTML = "<span style='color: var(--highlight-color);'>N/A (Overload)</span>";
+                document.getElementById('lbl_end_volt_block').innerHTML = "<span style='color: var(--highlight-color);'>N/A</span>";
+            }
+            
+            document.getElementById('lbl_bat_brand_display').innerText = activeBattery.brand;
+            document.getElementById('lbl_bat_model').innerHTML = activeBattery.model.replace(" (", "<br>(");
+
+            // แสดงราคาสินค้าหากมีข้อมูลราคามากกว่า 0 บาท
+            if (unitPrice > 0 || upsPriceVal > 0) {
+                const totalBatPrice = totalBattery * unitPrice;
+                const totalPrice = totalBatPrice + upsPriceVal;
+                
+                document.getElementById('section_price_breakdown').style.display = 'block';
+                
+                document.getElementById('lbl_bd_ups_brand').innerText = upsBrand;
+                document.getElementById('lbl_bd_ups_model').innerText = upsModel;
+                document.getElementById('lbl_bd_ups_price').innerText = upsPriceVal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                
+                document.getElementById('lbl_bd_bat_brand').innerText = activeBattery.brand;
+                document.getElementById('lbl_bd_bat_model').innerText = activeBattery.model;
+                document.getElementById('lbl_bd_bat_qty').innerText = totalBattery.toFixed(0);
+                document.getElementById('lbl_bd_bat_price').innerText = totalBatPrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                
+                document.getElementById('lbl_bd_total_price').innerText = totalPrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            } else {
+                document.getElementById('section_price_breakdown').style.display = 'none';
+            }
+        }
+
+        function openPreviewModal() {
+            generateReportValues();
+            document.getElementById('previewModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePreviewModal() {
+            document.getElementById('previewModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // เริ่มโหลดและซิงค์ฐานข้อมูลจาก Google Sheets ครั้งแรกทันทีที่แอปเปิดใช้งาน
+        document.addEventListener("DOMContentLoaded", function() {
+            // เริ่มต้นโหลดข้อมูลอัตโนมัติแบบซ่อนการแจ้งเตือน (Silent mode)
+            loadAllExternalDatabases(true);
+            
+            triggerAutoCalculate();
+        });
+    </script>
+</body>
+</html>
